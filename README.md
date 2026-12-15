@@ -54,18 +54,20 @@ invoices the payment was for.
 
 | configuration | matched automatically | wrong automatic matches | sent to review |
 |---|---|---|---|
-| **this agent** | **90.9%** | **1** (of 1,305 posted) | 196 |
-| without fuzzy name matching | 72.8% | 1 | 171 |
-| without wire-fee tolerance | 79.6% | 1 | 359 |
+| **this agent** | **90.6%** | **0** (of 1,300 posted) | 202 |
+| without fuzzy name matching | 72.4% | 0 | 177 |
+| without wire-fee tolerance | 79.3% | 0 | 364 |
 | without multi-invoice combinations | 83.9% | 0 | 298 |
-| without typo-tolerant references | 90.8% | 1 | 192 |
+| without typo-tolerant references | 90.5% | 0 | 198 |
 | exact number and exact amount (common default) | 44.2% | 0 | 1,034 |
 
 - In review, the right invoices are among the top three suggestions for **92%** of customer payments.
 - Every partial payment (112) and every non-customer credit (121) stayed out of automatic posting.
-- The single wrong match came from the combination search: two different sets of a customer's invoices
-  can sum to the same amount; one of them was paid but the other's subset was posted. Turning combinations
-  off removes it at a cost of 7 points of automation. That trade-off is the operator's choice.
+- **Error analysis found one bug.** The first version posted 1 wrong match: when a memo named one invoice,
+  it completed the amount with the *first* set of other open invoices that fitted, and two open invoices
+  had the same amount. Completions now have to be unique, like every other rule, and ties go to review.
+  This was found and fixed on the same generated data the table uses, so treat the 0 as "no known
+  failure", not as a held-out guarantee.
 - Typo correction adds little here because the name-and-unique-amount rule already catches most of those
   payments; it matters when a customer has several open invoices of the same amount.
 

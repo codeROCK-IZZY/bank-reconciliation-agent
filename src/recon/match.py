@@ -135,11 +135,21 @@ class Matcher:
                 # The memo names some invoices: try adding the customer's other open invoices.
                 if self.opts.combinations:
                     others = [i for i in self.open.values() if i.customer == refs[0].customer and i not in refs]
+                    fits = []
                     for k in (1, 2):
                         for extra in itertools.combinations(others, k):
                             d = self._settle(line, [*refs, *extra], "memo invoices plus other open invoices", wire)
                             if d and d.fee == 0:
-                                return self._post(d)
+                                fits.append(d)
+                    if len(fits) == 1:  # post only an unambiguous completion
+                        return self._post(fits[0])
+                    if fits:
+                        return Decision(
+                            line.id,
+                            "review",
+                            reason="several sets of open invoices fit the amount",
+                            suggestions=[f.invoices for f in fits[:3]],
+                        )
             return Decision(
                 line.id,
                 "review",
